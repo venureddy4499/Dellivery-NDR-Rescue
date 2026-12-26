@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NDR Rescue | Delivery desk</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163b36;--pine:#086859;--edge:#d8e1dd;--muted:#597069}
+body{margin:0;background:#f4f6f2;font:15px/1.45 'Segoe UI',Arial,sans-serif;color:var(--ink)}
+main{width:min(1220px,94%);margin:auto;padding-bottom:24px}
+header,.row,.bar,.compose,.tabs,.top,.tools{display:flex;align-items:center;gap:10px}
+header{height:78px;border-bottom:1px solid var(--edge)}
+header strong{font-size:21px;letter-spacing:-.6px}
+svg{background:var(--pine);color:white;border-radius:11px;padding:7px}
+h1{margin:0;font-size:30px;letter-spacing:-.9px}
+h2{margin:0;font-size:17px}
+p,small{color:var(--muted);margin:0;font-size:13px}
+button,select,input{font:inherit;color:inherit;padding:10px 13px;border:1px solid #cddad5;border-radius:9px;background:white;min-width:0}
+button,select{cursor:pointer}
+button{font-weight:600;font-size:14px}
+button:hover{background:#ecf6ef}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--pine);border-color:transparent;color:#fff}
+.primary:hover{background:#08574c}
+.push{margin-left:auto}
+.badge{font-size:12px;padding:5px 10px;border-radius:18px;background:#e0efe6;color:#11614e;white-space:nowrap;display:inline-block}
+.human,.confirm,.verifying{background:#fff0cf;color:#835406}
+.closed,.stopped{background:#f4e3de;color:#873d35}
+.top{margin:22px 0 16px;justify-content:space-between}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stats>div,.panel,dialog{background:#fff;border:1px solid var(--edge);border-radius:15px;overflow:hidden}
+.stats>div{padding:13px 18px}
+.stats b{display:block;font-size:25px;letter-spacing:-.6px}
+.layout{display:grid;grid-template-columns:minmax(275px,31%) 1fr;gap:16px}
+.filters{padding:16px;display:grid;gap:10px;border-bottom:1px solid var(--edge)}
+.filters select{font-size:13px;width:100%;padding:8px}
+#list{overflow:auto;max-height:475px}
+.case{display:block;width:100%;border:none;border-bottom:1px solid #e5ede9;border-radius:0;text-align:left;padding:16px;font-weight:normal}
+.case b{display:block;font-size:15px;margin:6px 0}
+.case.active{background:#eef8f3;box-shadow:inset 4px 0 var(--pine)}
+.case .badge{float:right;font-size:11px;padding:3px 9px}
+.bar{padding:16px 20px;background:#104f48;color:white}
+.bar small{color:#d1e9dc}
+.tabs{padding:0 15px;border-bottom:1px solid var(--edge);gap:4px}
+.tabs button{border:none;border-radius:0;color:var(--muted);padding:13px 10px;border-bottom:3px solid transparent}
+.tabs .active{color:var(--pine);border-color:var(--pine)}
+#stream{height:clamp(275px,37vh,530px);overflow:auto;padding:16px 22px;background:radial-gradient(#ccdcd1 .8px,transparent 1px) 0 0/15px 15px,#e9f1ea}
+.bubble{background:white;width:fit-content;max-width:80%;margin:8px 0;padding:10px 15px;border-radius:3px 15px 15px;box-shadow:0 1px 3px #1232;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble small{display:block;font-size:11px;margin-bottom:4px;font-weight:600;letter-spacing:.2px}
+.customer{margin-left:auto;background:#c6f2ce;border-radius:15px 3px 15px 15px}
+.operator{background:#fff3cc}
+.system{margin:12px auto;background:#f8fbf7cc;font-size:12px;text-align:center;border-radius:8px;color:#39524d}
+.tools{padding:12px 15px 0;flex-wrap:wrap;gap:6px}
+.tools button{font-size:12px;border-radius:20px;padding:6px 11px}
+.compose{padding:12px 15px 14px}
+.compose input{flex:1}
+#note{padding:0 16px 12px}
+#alert{background:#ffedcc;color:#794614;padding:10px;border-radius:8px;margin:8px 0}
+dialog{width:min(410px,93%);padding:24px;color:var(--ink)}
+dialog::backdrop{background:#123b3660}
+dialog label{font-size:13px;display:block;margin:15px 0 5px}
+dialog select,dialog input{width:100%}
+dialog .row{margin-top:18px}
+[hidden]{display:none!important}
+footer{font-size:12px;color:var(--muted);margin-top:16px}
+a{color:var(--pine)}
+@media(max-width:760px){
+.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;gap:7px}
+.stats>div{padding:8px 12px}.stats b{font-size:21px}
+header strong{font-size:16px}header{height:65px;gap:6px}
+.top{margin:12px 0}h1{font-size:23px}
+#list{max-height:111px}.filters{padding:10px;gap:6px}
+.filters h2{display:none}.bar{padding:12px}
+.tabs button{font-size:12px;padding:12px 5px}
+#stream{padding:12px;height:320px}.bubble{max-width:94%}
+header button,.top button{font-size:12px;padding:9px}
+}
+</style>
+<main>
+<header>
+<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>
+<strong>NDR Rescue</strong><span id="mode" class="badge push">Practice</span>
+<button id="login">Ops access</button>
+</header>
+<div class="top"><div><h1>Delivery desk</h1><p id="sub">Practice chats stay local to this workspace. No TMS writes.</p></div>
+<button class="primary" id="new">+ New chat</button></div>
+<div id="alert" role="alert" hidden></div>
+<div class="stats">
+<div><small>Contacted</small><b>—</b></div><div><small>Resolved</small><b>—</b></div>
+<div><small>Rescued · proxy</small><b>—</b></div><div><small>Median time to resolve</small><b>—</b></div>
+</div>
+<div class="layout">
+<aside class="panel">
+<div class="filters"><h2>Shipments</h2><input id="search" placeholder="Search AWB or brand" aria-label="Search shipments">
+<div class="row"><select id="status" aria-label="Filter status"><option value="">All statuses</option></select>
+<select id="reason" aria-label="Filter reason"><option value="">All reasons</option></select></div></div>
+<div id="list"></div></aside>
+<section class="panel">
+<div class="bar"><div><h2 id="title">Customer chat</h2><small id="meta">Select a shipment</small></div><span class="badge push" id="state"></span></div>
+<div class="tabs"><button id="chat" class="active">Conversation</button><button id="timeline">Timeline</button><button id="take" class="push">Take over</button></div>
+<div id="stream" aria-live="polite"></div>
+<div class="tools" id="chips"></div>
+<form class="compose" id="form"><input id="message" aria-label="Message" autocomplete="off" maxlength="1200" required placeholder="Type as the customer"><button id="send" class="primary">Send</button></form>
+<p id="note"></p>
+</section>
+</div>
+<footer>Rescued % counts confirmed fixes divided by contacted shipments. Final delivery is unverified. &nbsp; <a href="/preview">Lesson 1 preview</a> · <a href="/docs">API docs</a></footer>
+</main>
+<dialog id="create"><h2>New practice shipment</h2>
+<label for="failure">Failure reason</label><select id="failure"></select>
+<label for="language">Preferred language</label><select id="language"><option value="en">English</option><option value="hinglish">Hinglish</option><option value="hi">हिन्दी</option><option value="ta">தமிழ்</option><option value="auto">Unknown</option></select>
+<div class="row"><button onclick="this.closest('dialog').close()">Back</button><button id="begin" class="primary push">Start chat</button></div></dialog>
+<dialog id="access"><h2>Sandbox operations</h2><p>Only for the person running the server. Actions here may change sandbox shipments.</p>
+<label for="token">Private ops token</label><input id="token" type="password" autocomplete="off">
+<div class="row"><button onclick="this.closest('dialog').close()">Back</button><button id="enter" class="primary push">Open desk</button></div></dialog>
+<script>
+const $ = id => document.getElementById(id);
+const reasons = {CUSTOMER_NOT_REACHABLE:'Customer unreachable',ADDRESS_ISSUE:'Address issue',FUTURE_DELIVERY_REQUESTED:'Later delivery',CUSTOMER_REFUSED:'Customer refused',COD_NOT_READY:'Cash unavailable'};
+const states = {open:'Open',confirm:'Awaiting yes',human:'With ops',resolved:'Resolved',stopped:'Opted out',closed:'Closed',verifying:'Verifying'};
+for (const [key,label] of Object.entries(reasons)) for (const id of ['failure','reason']) $(id).add(new Option(label,key));
+for (const [key,label] of Object.entries(states)) $('status').add(new Option(label,key));
+if (!localStorage.ndrRoom) localStorage.ndrRoom = Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
+let token='', selected='', log=false, operator=false, current, board, generation=0, busy=false, last='';
+function element(tag, text, css=''){
+ const el=document.createElement(tag);el.className=css;el.textContent=text;return el;
+}
+async function api(path,body){
+ const headers={'X-Demo-Room':localStorage.ndrRoom,'Content-Type':'application/json'};
+ if(token) headers['X-Ops-Token']=token;
+ const response=await fetch('/api/'+path,{headers,method:body?'POST':'GET',body:JSON.stringify(body),cache:'no-store'});
+ const value=await response.json();
+ if(!response.ok) throw Error(value.detail||'Request failed');
+ return value;
+}
+function warn(error){$('alert').hidden=false;$('alert').textContent=error.message}
+function showList(){
+ $('list').replaceChildren();
+ for(const c of board.cases){
+  if($('status').value && $('status').value!==c.status)continue;
+  if($('reason').value && $('reason').value!==c.reason)continue;
+  if(!(c.awb+' '+c.brand).toLowerCase().includes($('search').value.toLowerCase()))continue;
+  const btn=element('button','','case'+(selected===c.id?' active':''));
+  btn.append(element('span',states[c.status],'badge '+c.status),element('small',c.awb),element('b',reasons[c.reason]||c.reason),element('small',c.brand+' · '+c.lang.toUpperCase()));
+  btn.onclick=()=>{selected=c.id;operator=false;log=false;$('message').value='';refresh().catch(warn)};
+  $('list').append(btn);
+ }
+ if(!$('list').children.length)$('list').append(element('div','No matching shipments','case'));
+}
+function render(){
+ const c=current, human=c?.status==='human';
+ if(!human)operator=false;
+ $('take').hidden=!c||!['human','open','confirm'].includes(c.status);
+ $('take').textContent=human?'Resume bot':'Take over';
+ $('title').textContent=c?c.awb:'No shipment selected';
+ $('meta').textContent=c?c.brand+' · '+(reasons[c.reason]||c.reason)+' · '+c.lang.toUpperCase():'Start a practice chat or select a shipment';
+ $('state').textContent=c?states[c.status]:'';
+ $('state').className='badge push '+(c?.status||'');
+ $('chat').className=log?'':'active';$('timeline').className=log?'active':'';
+ const signature=JSON.stringify([selected,log,c?.history]);
+ if(last!==signature){
+  last=signature;$('stream').replaceChildren();
+  for(const e of c?.history||[]){
+   if(!log && e.who==='system')continue;
+   const bubble=element('div','','bubble '+e.who);
+   const time=new Date(e.at*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
+   bubble.append(element('small',({customer:'Customer',bot:'Dellivery',system:'Event',operator:'Operator'})[e.who]+' · '+time+' IST'),document.createTextNode(e.text));$('stream').append(bubble);
+  }
+  $('stream').scrollTop=$('stream').scrollHeight;
+ }
+ const can=c&&['confirm','open','human'].includes(c.status);
+ $('chips').replaceChildren();
+ $('form').hidden=!can;$('chips').hidden=!can;
+ $('message').placeholder=operator?'Write as the operator':'Type as the customer';
+ $('send').textContent=operator?'Reply':'Send';
+ $('note').textContent=!can?'This chat is inactive. Open the timeline to see what happened.':human?'Bot paused. Switch roles to try human takeover.':'Review the proposed change before saying Yes. Sundays are unavailable.';
+ if(!can)return;
+ const choice=(text,fn)=>{const btn=element('button',text);btn.onclick=fn;$('chips').append(btn)};
+ if(human){choice(operator?'Switch to customer':'Switch to operator',()=>{operator=!operator;render()});return}
+ const date=board.dates.find(d=>d>new Date(Date.now()+19800000).toISOString().slice(0,10));
+ const examples={ADDRESS_ISSUE:'Flat 12, Park Road, near City Library, PIN 600017',COD_NOT_READY:'Can I pay online?',CUSTOMER_REFUSED:'Please return it'};
+ const answers={en:['Yes','No'],hi:['हाँ','नहीं'],ta:['ஆம்','இல்லை'],hinglish:['Haan','Nahi']};
+ const hints=c.status==='confirm'?answers[c.lang]:[examples[c.reason],date+' evening',date+' morning','STOP'];
+ for(const text of hints.filter(Boolean))choice(text,()=>{$('message').value=text;$('message').focus()});
+}
+async function refresh(){
+ const id=++generation;const data=await api('desk');if(id!==generation)return;
+ board=data;document.querySelectorAll('.stats b').forEach((el,i)=>el.textContent=data.metrics[i]);
+ if(!data.cases.some(c=>c.id===selected))selected=data.cases[0]?.id||'';
+ const detail=selected?await api('cases/'+selected):null;if(id!==generation)return;
+ current=detail;showList();render();
+ $('mode').textContent=token?'Sandbox':'Practice';$('login').textContent=token?'Exit ops':'Ops access';$('new').hidden=!!token;
+ $('sub').textContent=token?'Sandbox workspace · confirmed actions write to TMS.':'Practice chats stay in this workspace. No TMS writes.';
+}
+async function create(){
+ $('status').value=$('search').value=$('reason').value='';
+ const q=new URLSearchParams({reason:$('failure').value,language:$('language').value});
+ const c=await api('practice?'+q,{});selected=c.id;log=operator=false;$('message').value='';$('create').close();await refresh();
+}
+async function act(action,text){
+ if(busy||!selected)return;
+ busy=true;$('send').disabled=true;$('alert').hidden=true;
+ try{await api('cases/'+selected+'/'+action,{text});$('message').value='';operator=action==='takeover'||(operator&&action==='operator');await refresh()}
+ catch(e){warn(e)}finally{busy=false;$('send').disabled=false}
+}
+$('chat').onclick=()=>{log=false;render()};$('timeline').onclick=()=>{log=true;render()};
+$('form').onsubmit=e=>{e.preventDefault();const text=$('message').value.trim();if(text)act(operator?'operator':'reply',text)};
+$('take').onclick=()=>act(current.status==='human'?'resume':'takeover','switch');
+$('new').onclick=()=>$('create').showModal();$('begin').onclick=()=>create().catch(warn);
+for(const id of ['search','status','reason'])$(id).oninput=showList;
+$('login').onclick=()=>{if(token){location.reload()}else $('access').showModal()};
+$('enter').onclick=async()=>{token=$('token').value;$('token').value='';$('access').close();selected='';try{await refresh()}catch(e){token='';warn(e);await refresh()}};
+async function init(){await refresh();if(!board.cases.length)await create();setInterval(()=>{if(!busy&&!document.hidden)refresh().catch(warn)},5000)}
+init().catch(warn);
+</script>
+</html>

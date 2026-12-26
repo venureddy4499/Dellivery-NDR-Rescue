@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NDR Rescue | Opening message</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6f0;color:#173b35;font:16px/1.55 "Segoe UI",sans-serif}
+main{width:min(980px,92%);margin:6vh auto}
+header,.bar{display:flex;align-items:center;gap:12px}
+header{padding-bottom:24px;border-bottom:1px solid #cad6cf}
+header b{font-size:21px;letter-spacing:-.6px}
+small{font-size:13px}
+header small{margin-left:auto}
+svg{background:#106655;color:white;padding:7px;border-radius:12px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-1.3px;margin:38px 0 8px}
+p{margin:0 0 24px;color:#4c645e}
+.grid{display:grid;grid-template-columns:1fr 1.18fr;gap:32px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 7px}
+select{font:inherit;color:inherit;background:white;width:100%;padding:12px;border:1px solid #b8c8c0;border-radius:10px}
+code{font-size:12px;display:block;margin-top:6px;color:#506961}
+section{border-radius:19px;overflow:hidden;min-height:315px;background:radial-gradient(#c9dcd0 .9px,transparent 1px) 0 0/15px 15px,#e5efe7}
+.bar{background:#07594e;color:white;padding:17px 22px}
+.bar small{display:block;color:#d2e9db}
+#bubble{background:white;border-radius:2px 16px 16px 16px;margin:30px 14% 36px 24px;padding:16px 18px;box-shadow:0 2px 3px #1232;white-space:pre-wrap}
+footer{margin-top:32px;padding-top:18px;border-top:1px solid #cad6cf;font-size:14px}
+a{color:#106655;font-weight:600}
+@media(max-width:680px){.grid{grid-template-columns:1fr;gap:20px}main{margin:24px auto}section{min-height:250px}}
+</style>
+<main>
+<header><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg><b>NDR Rescue</b><small>Lesson 01 &nbsp; / &nbsp; Local preview</small></header>
+<h1>Start the conversation</h1>
+<p>Choose a failed delivery and see the first message the customer would receive.</p>
+<div class="grid">
+<div>
+<label for="reason">Why did delivery fail?</label>
+<select id="reason">
+<option value="CUSTOMER_NOT_REACHABLE">Customer unreachable</option>
+<option value="ADDRESS_ISSUE">Address issue</option>
+<option value="FUTURE_DELIVERY_REQUESTED">Later delivery requested</option>
+<option value="CUSTOMER_REFUSED">Customer refused</option>
+<option value="COD_NOT_READY">Cash unavailable</option>
+</select>
+<code id="reasonCode"></code>
+<label for="language">Preferred language</label>
+<select id="language">
+<option value="en">English</option>
+<option value="hi">हिन्दी</option>
+<option value="hinglish">Hinglish</option>
+<option value="ta">தமிழ்</option>
+<option value="auto">Unknown</option>
+</select>
+</div>
+<section>
+<div class="bar"><div><b>Dellivery</b><small>Customer chat preview</small></div></div>
+<div id="bubble" role="status">Loading…</div>
+</section>
+</div>
+<footer>Preview only. No messages are sent and no shipment is changed. &nbsp; <a href="/docs">Explore the API →</a></footer>
+</main>
+<script>
+const reason = document.querySelector('#reason');
+const language = document.querySelector('#language');
+const bubble = document.querySelector('#bubble');
+let latest = 0;
+async function preview(){
+  const request = ++latest;
+  document.querySelector('#reasonCode').textContent = reason.value;
+  const params = new URLSearchParams({reason:reason.value,language:language.value});
+  try {
+    const result = await fetch('/api/preview?' + params);
+    if (!result.ok) throw Error();
+    const message = await result.json();
+    if (request === latest) bubble.textContent = message.text;
+  } catch {
+    if (request === latest) bubble.textContent = 'Could not load the preview. Check the Python server.';
+  }
+}
+reason.onchange = language.onchange = preview;
+preview();
+</script>
+</html>
